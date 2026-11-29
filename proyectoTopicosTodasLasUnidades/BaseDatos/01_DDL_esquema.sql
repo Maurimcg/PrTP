@@ -6,33 +6,33 @@
 --  Orden de ejecución: 00 -> 01 -> 02 -> 03 -> 04
 --  Para reiniciar todo basta con volver a ejecutar desde este script.
 --
---  Modelo:
+--  Modelo (las tablas de catálogo llevan el prefijo CAT_):
 --
---     SEXO 1 ──< N ALUMNO >── N ─ 1 CARRERA
---                   │ 1
---         ┌─────────┴──────────┐
---         │ 1                  │ N
---     DOMICILIO          ALUMNO_MATERIA >── N ─ 1 MATERIA
---         │ N
---         └──> 1 ESTADO
+--     CAT_SEXOS 1 ──< N ALUMNO >── N ─ 1 CAT_CARRERAS
+--                         │ 1
+--               ┌─────────┴──────────┐
+--               │ 1                  │ N
+--           DOMICILIO          ALUMNO_MATERIA >── N ─ 1 CAT_MATERIAS
+--               │ N
+--               └──> 1 CAT_ESTADOS
 --
---  * ALUMNO - MATERIA es N:M (un alumno lleva varias materias y una materia
---    la llevan varios alumnos), por eso se resuelve con ALUMNO_MATERIA.
+--  * ALUMNO - CAT_MATERIAS es N:M (un alumno lleva varias materias y una
+--    materia la llevan varios alumnos), por eso se resuelve con ALUMNO_MATERIA.
 --  * ALUMNO - DOMICILIO es 1:1 (UNIQUE en DOMICILIO.ID_ALUMNO).
 --
 --  GENERATED ALWAYS AS IDENTITY (el ID se genera solo y va sumando):
---    SEXO, ESTADO, CARRERA, MATERIA, ALUMNO y DOMICILIO.
+--    CAT_SEXOS, CAT_ESTADOS, CAT_CARRERAS, CAT_MATERIAS, ALUMNO y DOMICILIO.
 --    ALUMNO_MATERIA no lo lleva: su llave primaria es la pareja
 --    (ID_ALUMNO, ID_MATERIA), que además evita inscribir la misma materia
 --    dos veces al mismo alumno.
 --
 --  Columna ESTATUS ('A' = Activo, 'I' = Inactivo):
---    ALUMNO  : la baja de un alumno es lógica, no se borra su historial.
---    CARRERA : una carrera puede dejar de ofertarse, pero los alumnos que
---              ya la cursan siguen apuntando a ella.
---    MATERIA : igual que carrera, se puede retirar del catálogo sin romper
---              las inscripciones existentes.
---    No la llevan SEXO y ESTADO (catálogos fijos que no cambian),
+--    ALUMNO       : la baja de un alumno es lógica, no se borra su historial.
+--    CAT_CARRERAS : una carrera puede dejar de ofertarse, pero los alumnos
+--                   que ya la cursan siguen apuntando a ella.
+--    CAT_MATERIAS : igual que carrera, se puede retirar del catálogo sin
+--                   romper las inscripciones existentes.
+--    No la llevan CAT_SEXOS y CAT_ESTADOS (catálogos fijos que no cambian),
 --    DOMICILIO (depende del alumno y sigue su estatus) ni ALUMNO_MATERIA
 --    (es solo la relación; si el alumno deja la materia se borra la fila).
 -- =============================================================================
@@ -55,10 +55,10 @@ BEGIN
    borrar_tabla('ALUMNO_MATERIA');
    borrar_tabla('DOMICILIO');
    borrar_tabla('ALUMNO');
-   borrar_tabla('MATERIA');
-   borrar_tabla('CARRERA');
-   borrar_tabla('ESTADO');
-   borrar_tabla('SEXO');
+   borrar_tabla('CAT_MATERIAS');
+   borrar_tabla('CAT_CARRERAS');
+   borrar_tabla('CAT_ESTADOS');
+   borrar_tabla('CAT_SEXOS');
 END;
 /
 
@@ -66,36 +66,36 @@ END;
 -- -----------------------------------------------------------------------------
 --  CATÁLOGOS
 -- -----------------------------------------------------------------------------
-CREATE TABLE SEXO (
+CREATE TABLE CAT_SEXOS (
    ID_SEXO      NUMBER(2)     GENERATED ALWAYS AS IDENTITY,
    DESCRIPCION  VARCHAR2(15)  NOT NULL,
-   CONSTRAINT PK_SEXO             PRIMARY KEY (ID_SEXO),
-   CONSTRAINT UQ_SEXO_DESCRIPCION UNIQUE (DESCRIPCION)
+   CONSTRAINT PK_CAT_SEXOS             PRIMARY KEY (ID_SEXO),
+   CONSTRAINT UQ_CAT_SEXOS_DESCRIPCION UNIQUE (DESCRIPCION)
 );
 
-CREATE TABLE ESTADO (
+CREATE TABLE CAT_ESTADOS (
    ID_ESTADO  NUMBER(2)     GENERATED ALWAYS AS IDENTITY,
    NOMBRE     VARCHAR2(30)  NOT NULL,
-   CONSTRAINT PK_ESTADO        PRIMARY KEY (ID_ESTADO),
-   CONSTRAINT UQ_ESTADO_NOMBRE UNIQUE (NOMBRE)
+   CONSTRAINT PK_CAT_ESTADOS        PRIMARY KEY (ID_ESTADO),
+   CONSTRAINT UQ_CAT_ESTADOS_NOMBRE UNIQUE (NOMBRE)
 );
 
-CREATE TABLE CARRERA (
+CREATE TABLE CAT_CARRERAS (
    ID_CARRERA  NUMBER(4)     GENERATED ALWAYS AS IDENTITY,
    NOMBRE      VARCHAR2(60)  NOT NULL,
    ESTATUS     CHAR(1)       DEFAULT 'A' NOT NULL,
-   CONSTRAINT PK_CARRERA         PRIMARY KEY (ID_CARRERA),
-   CONSTRAINT UQ_CARRERA_NOMBRE  UNIQUE (NOMBRE),
-   CONSTRAINT CK_CARRERA_ESTATUS CHECK (ESTATUS IN ('A', 'I'))
+   CONSTRAINT PK_CAT_CARRERAS         PRIMARY KEY (ID_CARRERA),
+   CONSTRAINT UQ_CAT_CARRERAS_NOMBRE  UNIQUE (NOMBRE),
+   CONSTRAINT CK_CAT_CARRERAS_ESTATUS CHECK (ESTATUS IN ('A', 'I'))
 );
 
-CREATE TABLE MATERIA (
+CREATE TABLE CAT_MATERIAS (
    ID_MATERIA  NUMBER(4)     GENERATED ALWAYS AS IDENTITY,
    NOMBRE      VARCHAR2(60)  NOT NULL,
    ESTATUS     CHAR(1)       DEFAULT 'A' NOT NULL,
-   CONSTRAINT PK_MATERIA         PRIMARY KEY (ID_MATERIA),
-   CONSTRAINT UQ_MATERIA_NOMBRE  UNIQUE (NOMBRE),
-   CONSTRAINT CK_MATERIA_ESTATUS CHECK (ESTATUS IN ('A', 'I'))
+   CONSTRAINT PK_CAT_MATERIAS         PRIMARY KEY (ID_MATERIA),
+   CONSTRAINT UQ_CAT_MATERIAS_NOMBRE  UNIQUE (NOMBRE),
+   CONSTRAINT CK_CAT_MATERIAS_ESTATUS CHECK (ESTATUS IN ('A', 'I'))
 );
 
 
@@ -122,8 +122,8 @@ CREATE TABLE ALUMNO (
    ESTATUS           CHAR(1)        DEFAULT 'A' NOT NULL,
    CONSTRAINT PK_ALUMNO            PRIMARY KEY (ID_ALUMNO),
    CONSTRAINT UQ_ALUMNO_NO_CONTROL UNIQUE (NO_CONTROL),
-   CONSTRAINT FK_ALUMNO_SEXO       FOREIGN KEY (ID_SEXO)    REFERENCES SEXO (ID_SEXO),
-   CONSTRAINT FK_ALUMNO_CARRERA    FOREIGN KEY (ID_CARRERA) REFERENCES CARRERA (ID_CARRERA),
+   CONSTRAINT FK_ALUMNO_SEXO       FOREIGN KEY (ID_SEXO)    REFERENCES CAT_SEXOS (ID_SEXO),
+   CONSTRAINT FK_ALUMNO_CARRERA    FOREIGN KEY (ID_CARRERA) REFERENCES CAT_CARRERAS (ID_CARRERA),
    CONSTRAINT CK_ALUMNO_SEMESTRE   CHECK (SEMESTRE BETWEEN 1 AND 12),
    CONSTRAINT CK_ALUMNO_PROMEDIO   CHECK (PROMEDIO BETWEEN 0 AND 10),
    CONSTRAINT CK_ALUMNO_CORREO     CHECK (REGEXP_LIKE(CORREO, '^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')),
@@ -153,13 +153,13 @@ CREATE TABLE DOMICILIO (
    CONSTRAINT PK_DOMICILIO        PRIMARY KEY (ID_DOMICILIO),
    CONSTRAINT UQ_DOMICILIO_ALUMNO UNIQUE (ID_ALUMNO),
    CONSTRAINT FK_DOMICILIO_ALUMNO FOREIGN KEY (ID_ALUMNO) REFERENCES ALUMNO (ID_ALUMNO) ON DELETE CASCADE,
-   CONSTRAINT FK_DOMICILIO_ESTADO FOREIGN KEY (ID_ESTADO) REFERENCES ESTADO (ID_ESTADO),
+   CONSTRAINT FK_DOMICILIO_ESTADO FOREIGN KEY (ID_ESTADO) REFERENCES CAT_ESTADOS (ID_ESTADO),
    CONSTRAINT CK_DOMICILIO_CP     CHECK (REGEXP_LIKE(CODIGO_POSTAL, '^[0-9]{5}$'))
 );
 
 
 -- -----------------------------------------------------------------------------
---  ALUMNO_MATERIA (N:M entre ALUMNO y MATERIA)
+--  ALUMNO_MATERIA (N:M entre ALUMNO y CAT_MATERIAS)
 --  El máximo de 7 materias por alumno lo sigue validando la aplicación.
 -- -----------------------------------------------------------------------------
 CREATE TABLE ALUMNO_MATERIA (
@@ -167,5 +167,5 @@ CREATE TABLE ALUMNO_MATERIA (
    ID_MATERIA  NUMBER(4)   NOT NULL,
    CONSTRAINT PK_ALUMNO_MATERIA PRIMARY KEY (ID_ALUMNO, ID_MATERIA),
    CONSTRAINT FK_AM_ALUMNO      FOREIGN KEY (ID_ALUMNO)  REFERENCES ALUMNO (ID_ALUMNO) ON DELETE CASCADE,
-   CONSTRAINT FK_AM_MATERIA     FOREIGN KEY (ID_MATERIA) REFERENCES MATERIA (ID_MATERIA)
+   CONSTRAINT FK_AM_MATERIA     FOREIGN KEY (ID_MATERIA) REFERENCES CAT_MATERIAS (ID_MATERIA)
 );

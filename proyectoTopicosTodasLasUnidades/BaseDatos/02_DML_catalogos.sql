@@ -10,70 +10,70 @@
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
---  SEXO
+--  CAT_SEXOS
 -- -----------------------------------------------------------------------------
-INSERT INTO SEXO (DESCRIPCION) VALUES ('Masculino');
-INSERT INTO SEXO (DESCRIPCION) VALUES ('Femenino');
+INSERT INTO CAT_SEXOS (DESCRIPCION) VALUES ('Masculino');
+INSERT INTO CAT_SEXOS (DESCRIPCION) VALUES ('Femenino');
 
 -- -----------------------------------------------------------------------------
---  ESTADO (32 entidades federativas)
+--  CAT_ESTADOS (32 entidades federativas)
 -- -----------------------------------------------------------------------------
-INSERT INTO ESTADO (NOMBRE) VALUES ('Aguascalientes');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Baja California');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Baja California Sur');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Campeche');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Chiapas');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Chihuahua');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Ciudad de México');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Coahuila');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Colima');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Durango');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Estado de México');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Guanajuato');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Guerrero');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Hidalgo');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Jalisco');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Michoacán');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Morelos');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Nayarit');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Nuevo León');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Oaxaca');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Puebla');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Querétaro');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Quintana Roo');
-INSERT INTO ESTADO (NOMBRE) VALUES ('San Luis Potosí');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Sinaloa');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Sonora');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Tabasco');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Tamaulipas');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Tlaxcala');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Veracruz');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Yucatán');
-INSERT INTO ESTADO (NOMBRE) VALUES ('Zacatecas');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Aguascalientes');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Baja California');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Baja California Sur');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Campeche');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Chiapas');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Chihuahua');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Ciudad de México');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Coahuila');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Colima');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Durango');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Estado de México');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Guanajuato');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Guerrero');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Hidalgo');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Jalisco');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Michoacán');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Morelos');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Nayarit');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Nuevo León');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Oaxaca');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Puebla');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Querétaro');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Quintana Roo');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('San Luis Potosí');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Sinaloa');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Sonora');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Tabasco');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Tamaulipas');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Tlaxcala');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Veracruz');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Yucatán');
+INSERT INTO CAT_ESTADOS (NOMBRE) VALUES ('Zacatecas');
 
 -- -----------------------------------------------------------------------------
---  CARRERA
+--  CAT_CARRERAS
 -- -----------------------------------------------------------------------------
-INSERT INTO CARRERA (NOMBRE) VALUES ('Ing. Sistemas Computacionales');
-INSERT INTO CARRERA (NOMBRE) VALUES ('Ing. Química');
-INSERT INTO CARRERA (NOMBRE) VALUES ('Ing. Industrial');
-INSERT INTO CARRERA (NOMBRE) VALUES ('Ing. Gestión Empresarial');
-INSERT INTO CARRERA (NOMBRE) VALUES ('Ing. Logística');
+INSERT INTO CAT_CARRERAS (NOMBRE) VALUES ('Ing. Sistemas Computacionales');
+INSERT INTO CAT_CARRERAS (NOMBRE) VALUES ('Ing. Química');
+INSERT INTO CAT_CARRERAS (NOMBRE) VALUES ('Ing. Industrial');
+INSERT INTO CAT_CARRERAS (NOMBRE) VALUES ('Ing. Gestión Empresarial');
+INSERT INTO CAT_CARRERAS (NOMBRE) VALUES ('Ing. Logística');
 
 -- -----------------------------------------------------------------------------
---  MATERIA (catálogo de CatalogoController + checkboxes de los formularios)
+--  CAT_MATERIAS (catálogo de CatalogoController + checkboxes de los formularios)
 -- -----------------------------------------------------------------------------
-INSERT INTO MATERIA (NOMBRE) VALUES ('Matemáticas discretas');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Fundamentos de programación');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Física general');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Inglés I');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Química');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Cálculo diferencial');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Taller de ética');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Taller de investigación');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Ciencias naturales');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Investigación de operaciones');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Robótica');
-INSERT INTO MATERIA (NOMBRE) VALUES ('Cálculo integral');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Matemáticas discretas');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Fundamentos de programación');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Física general');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Inglés I');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Química');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Cálculo diferencial');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Taller de ética');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Taller de investigación');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Ciencias naturales');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Investigación de operaciones');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Robótica');
+INSERT INTO CAT_MATERIAS (NOMBRE) VALUES ('Cálculo integral');
 
 COMMIT;

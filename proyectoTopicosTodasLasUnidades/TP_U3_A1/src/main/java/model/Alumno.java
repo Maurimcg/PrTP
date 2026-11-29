@@ -4,24 +4,22 @@ import java.util.Date;
 import java.util.List;
 
 public class Alumno
-{   
-    private String estado = "";
-    public String getEstado() { return estado; }
-    public void setEstado(String estado) { this.estado = estado; }
-    public String getNombreCompleto() { return nombre + " " + apPaterno + " " + apMaterno; }
+{
+
     private String nombre;
     private String apPaterno;
     private String apMaterno;
-    private String sexo;
+    private ItemCatalogo sexo;
     private Date fechaNacimiento;
     private String noControl;
     private String correo;
-    private String carrera;
+    private ItemCatalogo carrera;
     private int semestre;
     private double promedio;
-    private List<String> materiasSeleccionadas;
+    private List<ItemCatalogo> materias;
+    private Domicilio domicilio;
 
-    public Alumno(String nombre, String apPaterno, String apMaterno, String sexo, Date fechaNacimiento, String noControl, String correo, String carrera, int semestre, double promedio, List<String> materiasSeleccionadas)
+    public Alumno(String nombre, String apPaterno, String apMaterno, ItemCatalogo sexo, Date fechaNacimiento, String noControl, String correo, ItemCatalogo carrera, int semestre, double promedio, List<ItemCatalogo> materias, Domicilio domicilio)
     {
         this.nombre = nombre;
         this.apPaterno = apPaterno;
@@ -33,7 +31,13 @@ public class Alumno
         this.carrera = carrera;
         this.semestre = semestre;
         this.promedio = promedio;
-        this.materiasSeleccionadas = materiasSeleccionadas;
+        this.materias = materias;
+        this.domicilio = domicilio;
+    }
+
+    public String getNombreCompleto()
+    {
+        return nombre + " " + apPaterno + " " + apMaterno;
     }
 
     public String getNombre()
@@ -66,12 +70,12 @@ public class Alumno
         this.apMaterno = apMaterno;
     }
 
-    public String getSexo()
+    public ItemCatalogo getSexo()
     {
         return sexo;
     }
 
-    public void setSexo(String sexo)
+    public void setSexo(ItemCatalogo sexo)
     {
         this.sexo = sexo;
     }
@@ -106,12 +110,12 @@ public class Alumno
         this.correo = correo;
     }
 
-    public String getCarrera()
+    public ItemCatalogo getCarrera()
     {
         return carrera;
     }
 
-    public void setCarrera(String carrera)
+    public void setCarrera(ItemCatalogo carrera)
     {
         this.carrera = carrera;
     }
@@ -136,14 +140,23 @@ public class Alumno
         this.promedio = promedio;
     }
 
-    public List<String> getMateriasSeleccionadas()
+    public List<ItemCatalogo> getMaterias()
     {
-        return materiasSeleccionadas;
+        return materias;
     }
 
-    public void setMateriasSeleccionadas(List<String> materiasSeleccionadas)
+    public void setMaterias(List<ItemCatalogo> materias)
     {
-        this.materiasSeleccionadas = materiasSeleccionadas;
-    }    
+        this.materias = materias;
+    }
 
+    public Domicilio getDomicilio()
+    {
+        return domicilio;
+    }
+
+    public void setDomicilio(Domicilio domicilio)
+    {
+        this.domicilio = domicilio;
+    }
 }

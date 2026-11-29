@@ -1,44 +1,48 @@
 package controller;
 
+import database.CatalogoDAO;
+import exception.AppException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import model.ItemCatalogo;
 
 public class CatalogoController
 {
 
-    public List<String> obtenerEstados()
+    private final CatalogoDAO catalogoDAO = new CatalogoDAO();
+
+    // En los combos, la primera opción (ID 0) es "Seleccione..."
+    public List<ItemCatalogo> obtenerEstados() throws AppException
     {
-        return Arrays.asList("Seleccione un estado", "Aguascalientes", "Baja California", "Baja California Sur", "Campeche", "Chiapas", "Chihuahua", "Ciudad de México", "Coahuila", "Colima", "Durango", "Estado de México", "Guanajuato", "Guerrero", "Hidalgo", "Jalisco", "Michoacán", "Morelos", "Nayarit", "Nuevo León", "Oaxaca", "Puebla", "Querétaro", "Quintana Roo", "San Luis Potosí", "Sinaloa", "Sonora", "Tabasco", "Tamaulipas", "Tlaxcala", "Veracruz", "Yucatán", "Zacatecas");
+        List<ItemCatalogo> estados = new ArrayList<>();
+        estados.add(new ItemCatalogo(0, "Seleccione un estado"));
+        estados.addAll(catalogoDAO.obtenerEstados());
+        return estados;
     }
 
-    public List<String> obtenerSexo()
+    public List<ItemCatalogo> obtenerSexo() throws AppException
     {
-        return Arrays.asList("Seleccione un sexo",
-                "Masculino",
-                "Femenino");
+        List<ItemCatalogo> sexos = new ArrayList<>();
+        sexos.add(new ItemCatalogo(0, "Seleccione un sexo"));
+        sexos.addAll(catalogoDAO.obtenerSexos());
+        return sexos;
     }
 
-    public List<String> obtenerCarrera()
+    public List<ItemCatalogo> obtenerCarrera() throws AppException
     {
-        return Arrays.asList("Seleccione una carrera",
-                "Ing. Sistemas Computacionales",
-                "Ing. Quimica", "Ing. Industrial",
-                "Ing. Fieston",
-                "Ing. Logistica");
+        List<ItemCatalogo> carreras = new ArrayList<>();
+        carreras.add(new ItemCatalogo(0, "Seleccione una carrera"));
+        carreras.addAll(catalogoDAO.obtenerCarreras());
+        return carreras;
     }
 
-    public List<String> obtenerMaterias()
+    public List<ItemCatalogo> obtenerMaterias() throws AppException
     {
-        return Arrays.asList(
-                "Matematicas discretas",
-                "Fundamentos de programacion",
-                "Fisica general",
-                "Inglés I",
-                "Química",
-                "Cálculo diferencial",
-                "Taller de ética");
+        return catalogoDAO.obtenerMaterias();
     }
 
+    // El semestre no es tabla de catálogo: se guarda como número (1 a 12)
     public List<String> obtenerSemestres()
     {
         return Arrays.asList("Seleccione un semestre",

@@ -382,14 +382,9 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Segoe UI" size="14" style="0" />
                     </Property>
-                    <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                      <StringArray count="1">
-                        <StringItem index="0" value=" " />
-                      </StringArray>
-                    </Property>
                   </Properties>
                   <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;" />
+                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;ItemCatalogo&gt;" />
                   </AuxValues>
                 </Component>
                 <Component class="javax.swing.JLabel" name="jLabel9">
@@ -583,14 +578,9 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Segoe UI" size="14" style="0" />
                     </Property>
-                    <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                      <StringArray count="1">
-                        <StringItem index="0" value=" " />
-                      </StringArray>
-                    </Property>
                   </Properties>
                   <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;" />
+                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;ItemCatalogo&gt;" />
                   </AuxValues>
                 </Component>
                 <Component class="javax.swing.JLabel" name="jLabel8">
@@ -630,29 +620,7 @@
                       <Group type="103" groupAlignment="0" attributes="0">
                         <Group type="102" attributes="0">
                           <EmptySpace max="-2" attributes="0" />
-                          <Group type="103" groupAlignment="0" attributes="0">
-                            <Group type="102" alignment="0" attributes="0">
-                              <Component id="jCheckBox1" min="-2" pref="210" max="-2" attributes="0" />
-                              <EmptySpace type="unrelated" max="-2" attributes="0" />
-                              <Component id="jCheckBox2" min="-2" pref="210" max="-2" attributes="0" />
-                              <EmptySpace type="unrelated" max="-2" attributes="0" />
-                              <Component id="jCheckBox3" min="-2" pref="210" max="-2" attributes="0" />
-                            </Group>
-                            <Group type="102" alignment="0" attributes="0">
-                              <Component id="jCheckBox4" min="-2" pref="210" max="-2" attributes="0" />
-                              <EmptySpace type="unrelated" max="-2" attributes="0" />
-                              <Component id="jCheckBox5" min="-2" pref="210" max="-2" attributes="0" />
-                              <EmptySpace type="unrelated" max="-2" attributes="0" />
-                              <Component id="jCheckBox6" min="-2" pref="210" max="-2" attributes="0" />
-                            </Group>
-                            <Group type="102" alignment="0" attributes="0">
-                              <Component id="jCheckBox9" min="-2" pref="210" max="-2" attributes="0" />
-                              <EmptySpace type="unrelated" max="-2" attributes="0" />
-                              <Component id="jCheckBox8" min="-2" pref="210" max="-2" attributes="0" />
-                              <EmptySpace type="unrelated" max="-2" attributes="0" />
-                              <Component id="jCheckBox7" min="-2" pref="210" max="-2" attributes="0" />
-                            </Group>
-                          </Group>
+                          <Component id="jScrollMaterias" min="-2" pref="650" max="-2" attributes="0" />
                           <EmptySpace max="32767" attributes="0" />
                         </Group>
                       </Group>
@@ -661,74 +629,32 @@
                       <Group type="103" groupAlignment="0" attributes="0">
                         <Group type="102" alignment="0" attributes="0">
                           <EmptySpace max="-2" attributes="0" />
-                          <Group type="103" groupAlignment="3" attributes="0">
-                            <Component id="jCheckBox1" alignment="3" min="-2" max="-2" attributes="0" />
-                            <Component id="jCheckBox2" alignment="3" min="-2" max="-2" attributes="0" />
-                            <Component id="jCheckBox3" alignment="3" min="-2" max="-2" attributes="0" />
-                          </Group>
-                          <EmptySpace type="unrelated" max="-2" attributes="0" />
-                          <Group type="103" groupAlignment="3" attributes="0">
-                            <Component id="jCheckBox4" alignment="3" min="-2" max="-2" attributes="0" />
-                            <Component id="jCheckBox5" alignment="3" min="-2" max="-2" attributes="0" />
-                            <Component id="jCheckBox6" alignment="3" min="-2" max="-2" attributes="0" />
-                          </Group>
-                          <EmptySpace type="unrelated" max="-2" attributes="0" />
-                          <Group type="103" groupAlignment="3" attributes="0">
-                            <Component id="jCheckBox9" alignment="3" min="-2" max="-2" attributes="0" />
-                            <Component id="jCheckBox8" alignment="3" min="-2" max="-2" attributes="0" />
-                            <Component id="jCheckBox7" alignment="3" min="-2" max="-2" attributes="0" />
-                          </Group>
+                          <Component id="jScrollMaterias" min="-2" pref="135" max="-2" attributes="0" />
                           <EmptySpace max="32767" attributes="0" />
                         </Group>
                       </Group>
                     </DimensionLayout>
                   </Layout>
                   <SubComponents>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox1">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Matemáticas discretas" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox2">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Taller de ética" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox3">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Química" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox4">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Fundamentos de programación" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox5">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Taller de investigación" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox6">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Ciencias naturales" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox7">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Investigación de operaciones" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox8">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Robotica" />
-                      </Properties>
-                    </Component>
-                    <Component class="javax.swing.JCheckBox" name="jCheckBox9">
-                      <Properties>
-                        <Property name="text" type="java.lang.String" value="Cálculo integral" />
-                      </Properties>
-                    </Component>
+                    <Container class="javax.swing.JScrollPane" name="jScrollMaterias">
+                      <AuxValues>
+                        <AuxValue name="autoScrollPane" type="java.lang.Boolean" value="true" />
+                      </AuxValues>
+
+                      <Layout class="org.netbeans.modules.form.compat2.layouts.support.JScrollPaneSupportLayout" />
+                      <SubComponents>
+                        <Component class="javax.swing.JList" name="jListMaterias">
+                          <Properties>
+                            <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
+                              <Font name="Segoe UI" size="14" style="0" />
+                            </Property>
+                          </Properties>
+                          <AuxValues>
+                            <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;ItemCatalogo&gt;" />
+                          </AuxValues>
+                        </Component>
+                      </SubComponents>
+                    </Container>
                   </SubComponents>
                 </Container>
                 <Component class="javax.swing.JLabel" name="jLabel29">
@@ -736,7 +662,7 @@
                     <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                       <Color blue="66" green="66" red="66" type="rgb" />
                     </Property>
-                    <Property name="text" type="java.lang.String" value="(Máximo 7 materias)" />
+                    <Property name="text" type="java.lang.String" value="(Máximo 7 materias. Ctrl + clic para seleccionar varias)" />
                   </Properties>
                 </Component>
                 <Component class="javax.swing.JTextField" name="jTxtSemestre">
@@ -925,14 +851,9 @@
                     <Property name="font" type="java.awt.Font" editor="org.netbeans.beaninfo.editors.FontEditor">
                       <Font name="Segoe UI" size="14" style="0" />
                     </Property>
-                    <Property name="model" type="javax.swing.ComboBoxModel" editor="org.netbeans.modules.form.editors2.ComboBoxModelEditor">
-                      <StringArray count="1">
-                        <StringItem index="0" value=" " />
-                      </StringArray>
-                    </Property>
                   </Properties>
                   <AuxValues>
-                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;String&gt;" />
+                    <AuxValue name="JavaCodeGenerator_TypeParameters" type="java.lang.String" value="&lt;ItemCatalogo&gt;" />
                   </AuxValues>
                 </Component>
                 <Component class="javax.swing.JLabel" name="jLabel24">

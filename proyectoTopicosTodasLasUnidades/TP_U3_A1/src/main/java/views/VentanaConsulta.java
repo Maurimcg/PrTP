@@ -2,6 +2,7 @@ package views;
 
 import controller.AlumnoController;
 import controller.CatalogoController;
+import exception.AppException;
 import java.awt.Component;
 import java.awt.Image;
 import java.util.ArrayList;
@@ -9,7 +10,11 @@ import java.util.List;
 import javax.swing.ImageIcon;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import model.Alumno;
+import model.AlumnoResumen;
+import model.Domicilio;
+import model.ItemCatalogo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import validaciones.ValidadorAlumno;
@@ -43,11 +48,6 @@ public class VentanaConsulta extends javax.swing.JFrame
 
 
     private void configurarFiltros() {
-        CatalogoController catalogo = new CatalogoController();
-        filtroSexo.addItem("Todos");
-        catalogo.obtenerSexo().stream().skip(1).forEach(filtroSexo::addItem);
-        filtroEstado.addItem("Todos");
-        catalogo.obtenerEstados().stream().skip(1).forEach(filtroEstado::addItem);
         for (javax.swing.JComboBox<?> combo : new javax.swing.JComboBox<?>[]{jCbCarrera,jCbSemestre,filtroSexo,filtroEstado})
             combo.addActionListener(e -> limpiarResultados());
         javax.swing.event.DocumentListener escucha = new javax.swing.event.DocumentListener() {
@@ -133,51 +133,47 @@ public class VentanaConsulta extends javax.swing.JFrame
     private void cargarCatalogo()
     {
         CatalogoController catalogo = new CatalogoController();
-        List<String> carreras = new ArrayList<>(catalogo.obtenerCarrera());
         List<String> semestres = new ArrayList<>(catalogo.obtenerSemestres());
-        carreras.set(0, "Todas las carreras");
         semestres.set(0, "Todos los semestres");
-        jCbCarrera.setModel(new javax.swing.DefaultComboBoxModel<>(carreras.toArray(new String[0])));
         jCbSemestre.setModel(new javax.swing.DefaultComboBoxModel<>(semestres.toArray(new String[0])));
+        try
+        {
+            // La opción 0 ("Seleccione...") se cambia por "Todas"/"Todos"
+            List<ItemCatalogo> carreras = new ArrayList<>(catalogo.obtenerCarrera());
+            carreras.set(0, new ItemCatalogo(0, "Todas las carreras"));
+            jCbCarrera.setModel(new javax.swing.DefaultComboBoxModel<>(carreras.toArray(new ItemCatalogo[0])));
+
+            List<ItemCatalogo> sexos = new ArrayList<>(catalogo.obtenerSexo());
+            sexos.set(0, new ItemCatalogo(0, "Todos"));
+            filtroSexo.setModel(new javax.swing.DefaultComboBoxModel<>(sexos.toArray(new ItemCatalogo[0])));
+
+            List<ItemCatalogo> estados = new ArrayList<>(catalogo.obtenerEstados());
+            estados.set(0, new ItemCatalogo(0, "Todos"));
+            filtroEstado.setModel(new javax.swing.DefaultComboBoxModel<>(estados.toArray(new ItemCatalogo[0])));
+        } catch (AppException e)
+        {
+            log.error("Error al cargar los catálogos", e);
+            jButtonMostrar.setEnabled(false);
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(this,
+                    e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE));
+        }
     }
 
 //------------------------------------------------------------------------------
-    public void cargarTabla(List<Alumno> alumno, String filtroCarrera, String filtroSemestre)
+    public void cargarTabla(List<AlumnoResumen> alumnos)
     {
         mostrarTabla();
         javax.swing.table.DefaultTableModel modelo = (javax.swing.table.DefaultTableModel) jTableAlumnos.getModel();
         modelo.setRowCount(0);
-        // Alumno encontrado
-        if (alumno != null)
-        {
-            agregarFila(modelo, alumno);
-            return;
-        }
-        // Filtros
-        List<Alumno> lista = controllerConsulta.consultaAlumnos();
-        for (Alumno a : lista)
-        {
-            boolean coincideCarrera = "Todas las carreras".equals(filtroCarrera) || a.getCarrera().equals(filtroCarrera);
-            boolean coincideSemestre = "Todos los semestres".equals(filtroSemestre) || jCbSemestre.getSelectedIndex() == a.getSemestre();
-            if (coincideCarrera && coincideSemestre)
-            {
-                agregarFila(modelo, java.util.Collections.singletonList(a));
-            }
-        }
-        // Sin resultados por filtro
-        if (modelo.getRowCount() == 0)
-        {
-            modelo.addRow(new Object[]
-            {
-                "Sin resultados", "", "", "", "", "", "", ""
-            });
-        }
+        agregarFila(modelo, alumnos);
     }
 
 //------------------------------------------------------------------------------
-    private void agregarFila(javax.swing.table.DefaultTableModel modelo, List<Alumno> alumno)
+    private void agregarFila(javax.swing.table.DefaultTableModel modelo, List<AlumnoResumen> alumnos)
     {
-        for (Alumno a : alumno)
+        for (AlumnoResumen a : alumnos)
         {
             modelo.addRow(new Object[]
             {
@@ -191,39 +187,62 @@ public class VentanaConsulta extends javax.swing.JFrame
     }
 
 //------------------------------------------------------------------------------
-    private void mostrarInfo(int fila)
+    // Consulta en la base el alumno de la fila (null si no existe o hubo error)
+    private Alumno buscarAlumno(int fila)
     {
         String noControl = jTableAlumnos.getValueAt(fila, 0).toString();
-        List<Alumno> alumno = controllerConsulta.consultaPorNumControlONombre(noControl);
-        if (alumno == null || alumno.isEmpty())
+        try
         {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No se encontró al alumno.",
+            Alumno alumno = controllerConsulta.consultarPorNoControl(noControl);
+            if (alumno == null)
+            {
+                JOptionPane.showMessageDialog(this,
+                        "No se encontró al alumno.",
+                        "Error",
+                        JOptionPane.ERROR_MESSAGE);
+            }
+            return alumno;
+        } catch (AppException e)
+        {
+            log.error("Error al consultar al alumno {}", noControl, e);
+            JOptionPane.showMessageDialog(this,
+                    e.getMessage(),
                     "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
+                    JOptionPane.ERROR_MESSAGE);
+            return null;
+        }
+    }
+
+//------------------------------------------------------------------------------
+    private void mostrarInfo(int fila)
+    {
+        Alumno alumno = buscarAlumno(fila);
+        if (alumno == null)
+        {
             return;
         }
-        String materiasTexto = "";
-        if (alumno.getFirst().getMateriasSeleccionadas() != null)
+        StringBuilder materiasTexto = new StringBuilder();
+        for (ItemCatalogo materia : alumno.getMaterias())
         {
-            String limpia = alumno.getFirst().getMateriasSeleccionadas().toString()
-                    .replace("[", "")
-                    .replace("]", "")
-                    .trim();
-            if (!limpia.isEmpty())
-            {
-                materiasTexto = "\n- " + limpia.replace(", ", "\n- ").replace(",", "\n- ");
-            }
+            materiasTexto.append("\n- ").append(materia.getNombre());
         }
-        String fechaTexto = (alumno.getFirst().getFechaNacimiento() != null)
-                ? new java.text.SimpleDateFormat("dd/MM/yyyy").format(alumno.getFirst().getFechaNacimiento())
+        String fechaTexto = (alumno.getFechaNacimiento() != null)
+                ? new java.text.SimpleDateFormat("dd/MM/yyyy").format(alumno.getFechaNacimiento())
                 : "";
+        String domicilioTexto = "Sin domicilio registrado";
+        Domicilio d = alumno.getDomicilio();
+        if (d != null)
+        {
+            domicilioTexto = d.getCalle() + " " + d.getNumExterior()
+                    + (d.getNumInterior() != null ? " Int. " + d.getNumInterior() : "")
+                    + ", Col. " + d.getColonia() + ", C.P. " + d.getCodigoPostal() + "\n"
+                    + d.getMunicipio() + ", " + d.getCiudad() + ", " + d.getEstado().getNombre();
+        }
         JOptionPane.showMessageDialog(this,
-                "Información adicional de " + alumno.getFirst().getNombre() + "\n\n"
-                + "Correo: " + alumno.getFirst().getCorreo() + "\n"
+                "Información adicional de " + alumno.getNombre() + "\n\n"
+                + "Correo: " + alumno.getCorreo() + "\n"
                 + "Fecha de nacimiento: " + fechaTexto + "\n"
+                + "Domicilio: " + domicilioTexto + "\n"
                 + "Materias: " + materiasTexto,
                 "Información adicional",
                 JOptionPane.INFORMATION_MESSAGE);
@@ -232,19 +251,12 @@ public class VentanaConsulta extends javax.swing.JFrame
 //------------------------------------------------------------------------------
     private void editarAlumno(int fila)
     {
-        String noControl = jTableAlumnos.getValueAt(fila, 0).toString();
-        List<Alumno> alumno = controllerConsulta.consultaPorNumControlONombre(noControl);
-        if (alumno == null || alumno.isEmpty())
+        Alumno alumno = buscarAlumno(fila);
+        if (alumno == null)
         {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "No se encontró al alumno.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE
-            );
             return;
         }
-        VentanaEdicion ventana = new VentanaEdicion(controllerConsulta, alumno.getFirst());
+        VentanaEdicion ventana = new VentanaEdicion(controllerConsulta, alumno);
         ventana.setVisible(true);
         this.dispose();
     }
@@ -254,21 +266,13 @@ public class VentanaConsulta extends javax.swing.JFrame
     {
         // SE OBTIENE EL ALUMNO DE LA FILA
         String noControl = jTableAlumnos.getValueAt(fila, 0).toString();
-        List<Alumno> alumno = controllerConsulta.consultaPorNumControlONombre(noControl);
-        if (alumno == null || alumno.isEmpty())
-        {
-            JOptionPane.showMessageDialog(this,
-                    "No se encontró al alumno.",
-                    "Error",
-                    JOptionPane.ERROR_MESSAGE);
-            return;
-        }
+        String nombre = jTableAlumnos.getValueAt(fila, 1).toString();
 
         // CONFIRMACIÓN 
         int respuesta = JOptionPane.showConfirmDialog(this,
                 "¿Está seguro que desea dar de baja al alumno?\n\n"
-                + "No. Control: " + alumno.getFirst().getNoControl() + "\n"
-                + "Nombre: " + alumno.getFirst().getNombre() + " " + alumno.getFirst().getApPaterno() + " " + alumno.getFirst().getApMaterno() + "\n",
+                + "No. Control: " + noControl + "\n"
+                + "Nombre: " + nombre + "\n",
                 "Confirmar eliminación",
                 JOptionPane.YES_NO_OPTION,
                 JOptionPane.QUESTION_MESSAGE);
@@ -279,16 +283,29 @@ public class VentanaConsulta extends javax.swing.JFrame
             return;
         }
         //----------------------------------------------------------------------
-        //  BAJA DEL ALUMNO
-        boolean eliminarEstudiante = controllerConsulta.eliminaAlumno(alumno.getFirst());
+        //  BAJA DEL ALUMNO (baja lógica: ESTATUS = 'I')
+        boolean eliminarEstudiante;
+        try
+        {
+            eliminarEstudiante = controllerConsulta.eliminarAlumno(noControl);
+        } catch (AppException e)
+        {
+            log.error("Error al dar de baja al alumno {}", noControl, e);
+            JOptionPane.showMessageDialog(this,
+                    e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
         if (!eliminarEstudiante)
         {
             JOptionPane.showMessageDialog(this,
-                    "Error en la eliminación",
+                    "El alumno no se encontró o ya estaba dado de baja.",
                     "Error",
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
+        log.info("Alumno dado de baja. Control: {}", noControl);
         JOptionPane.showMessageDialog(this,
                 "ALUMNO ELIMINADO CORRECTAMENTE",
                 "Alumno eliminado",
@@ -505,7 +522,6 @@ public class VentanaConsulta extends javax.swing.JFrame
         });
 
         jCbCarrera.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jCbCarrera.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " " }));
 
         jCbSemestre.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
@@ -625,19 +641,27 @@ public class VentanaConsulta extends javax.swing.JFrame
                 return;
             }
         }
-        List<Alumno> resultados = new ArrayList<>();
-        for (Alumno a : controllerConsulta.consultaAlumnos()) {
+        List<AlumnoResumen> alumnos;
+        try {
+            alumnos = controllerConsulta.consultarAlumnos();
+        } catch (AppException e) {
+            log.error("Error al consultar los alumnos", e);
+            JOptionPane.showMessageDialog(this, e.getMessage(), "Error", JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        List<AlumnoResumen> resultados = new ArrayList<>();
+        for (AlumnoResumen a : alumnos) {
             if ((contiene(a.getNombreCompleto(), busqueda) || contiene(a.getNoControl(), busqueda))
-                && (jCbCarrera.getSelectedIndex()==0 || a.getCarrera().equals(jCbCarrera.getSelectedItem()))
+                && (jCbCarrera.getSelectedIndex()==0 || a.getCarrera().equals(jCbCarrera.getSelectedItem().toString()))
                 && (jCbSemestre.getSelectedIndex()==0 || a.getSemestre()==jCbSemestre.getSelectedIndex())
-                && (filtroSexo.getSelectedIndex()==0 || a.getSexo().equals(filtroSexo.getSelectedItem()))
-                && (filtroEstado.getSelectedIndex()==0 || a.getEstado().equals(filtroEstado.getSelectedItem()))
+                && (filtroSexo.getSelectedIndex()==0 || a.getSexo().equals(filtroSexo.getSelectedItem().toString()))
+                && (filtroEstado.getSelectedIndex()==0 || a.getEstado().equals(filtroEstado.getSelectedItem().toString()))
                 && contiene(a.getApPaterno(), filtroApellido.getText())
                 && contiene(a.getCorreo(), filtroCorreo.getText())
                 && (promedio == null || Double.compare(a.getPromedio(), promedio)==0)) resultados.add(a);
         }
         if (resultados.isEmpty()) mostrarMensaje("Sin resultados");
-        else cargarTabla(resultados, null, null);
+        else cargarTabla(resultados);
     }//GEN-LAST:event_jButtonMostrarActionPerformed
 
 
@@ -652,7 +676,7 @@ public class VentanaConsulta extends javax.swing.JFrame
     private javax.swing.JLabel etiquetaFiltro1;
     private javax.swing.JPanel panelFiltro2;
     private javax.swing.JLabel etiquetaFiltro2;
-    private javax.swing.JComboBox<String> filtroSexo;
+    private javax.swing.JComboBox<ItemCatalogo> filtroSexo;
     private javax.swing.JPanel panelFiltro3;
     private javax.swing.JLabel etiquetaFiltro3;
     private javax.swing.JTextField filtroApellido;
@@ -664,7 +688,7 @@ public class VentanaConsulta extends javax.swing.JFrame
     private javax.swing.JTextField filtroPromedio;
     private javax.swing.JPanel panelFiltro6;
     private javax.swing.JLabel etiquetaFiltro6;
-    private javax.swing.JComboBox<String> filtroEstado;
+    private javax.swing.JComboBox<ItemCatalogo> filtroEstado;
     private javax.swing.JPanel panelFiltro7;
     private javax.swing.JLabel etiquetaFiltro7;
 
@@ -672,7 +696,7 @@ public class VentanaConsulta extends javax.swing.JFrame
     private javax.swing.JButton jButtonConsulta;
     private javax.swing.JButton jButtonInicio;
     private javax.swing.JButton jButtonMostrar;
-    private javax.swing.JComboBox<String> jCbCarrera;
+    private javax.swing.JComboBox<ItemCatalogo> jCbCarrera;
     private javax.swing.JComboBox<String> jCbSemestre;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel13;

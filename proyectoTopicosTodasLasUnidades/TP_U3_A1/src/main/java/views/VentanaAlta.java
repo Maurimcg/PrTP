@@ -2,12 +2,14 @@ package views;
 
 import controller.AlumnoController;
 import controller.CatalogoController;
-import java.util.ArrayList;
+import exception.AppException;
 import java.util.Date;
 import java.util.List;
-import javax.swing.JCheckBox;
 import javax.swing.JOptionPane;
+import javax.swing.SwingUtilities;
 import model.Alumno;
+import model.Domicilio;
+import model.ItemCatalogo;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import validaciones.ValidadorAlumno;
@@ -56,10 +58,27 @@ public class VentanaAlta extends javax.swing.JFrame
 //------------------------------------------------------------------------------
     private void cargarCatalogo()
     {
+        // Las materias se acomodan en 2 columnas de 6 renglones
+        jListMaterias.setLayoutOrientation(javax.swing.JList.VERTICAL_WRAP);
+        jListMaterias.setVisibleRowCount(6);
+        jListMaterias.setFixedCellWidth(320);
+
         CatalogoController catalogo = new CatalogoController();
-        jCbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(catalogo.obtenerEstados().toArray(new String[0])));
-        jCbSexo.setModel(new javax.swing.DefaultComboBoxModel<>(catalogo.obtenerSexo().toArray(new String[0])));
-        jCbCarrera.setModel(new javax.swing.DefaultComboBoxModel<>(catalogo.obtenerCarrera().toArray(new String[0])));
+        try
+        {
+            jCbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(catalogo.obtenerEstados().toArray(new ItemCatalogo[0])));
+            jCbSexo.setModel(new javax.swing.DefaultComboBoxModel<>(catalogo.obtenerSexo().toArray(new ItemCatalogo[0])));
+            jCbCarrera.setModel(new javax.swing.DefaultComboBoxModel<>(catalogo.obtenerCarrera().toArray(new ItemCatalogo[0])));
+            jListMaterias.setListData(catalogo.obtenerMaterias().toArray(new ItemCatalogo[0]));
+        } catch (AppException e)
+        {
+            log.error("Error al cargar los catálogos", e);
+            jButtonGuardar.setEnabled(false);
+            SwingUtilities.invokeLater(() -> JOptionPane.showMessageDialog(this,
+                    e.getMessage(),
+                    "Error",
+                    JOptionPane.ERROR_MESSAGE));
+        }
     }
 
     @SuppressWarnings("unchecked")
@@ -104,15 +123,8 @@ public class VentanaAlta extends javax.swing.JFrame
         jLabel11 = new javax.swing.JLabel();
         jLabel10 = new javax.swing.JLabel();
         jPnlMaterias = new javax.swing.JPanel();
-        jCheckBox1 = new javax.swing.JCheckBox();
-        jCheckBox2 = new javax.swing.JCheckBox();
-        jCheckBox3 = new javax.swing.JCheckBox();
-        jCheckBox4 = new javax.swing.JCheckBox();
-        jCheckBox5 = new javax.swing.JCheckBox();
-        jCheckBox6 = new javax.swing.JCheckBox();
-        jCheckBox7 = new javax.swing.JCheckBox();
-        jCheckBox8 = new javax.swing.JCheckBox();
-        jCheckBox9 = new javax.swing.JCheckBox();
+        jScrollMaterias = new javax.swing.JScrollPane();
+        jListMaterias = new javax.swing.JList<>();
         jLabel29 = new javax.swing.JLabel();
         jTxtSemestre = new javax.swing.JTextField();
         jPnlDomicilio = new javax.swing.JPanel();
@@ -247,7 +259,6 @@ public class VentanaAlta extends javax.swing.JFrame
         jLabel16.setText("Sexo");
 
         jCbSexo.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jCbSexo.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " " }));
 
         jLabel9.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel9.setText("Fecha de Nacimiento");
@@ -341,7 +352,6 @@ public class VentanaAlta extends javax.swing.JFrame
         jLabel6.setText("Carrera");
 
         jCbCarrera.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jCbCarrera.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " " }));
 
         jLabel8.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel8.setText("Promedio");
@@ -354,23 +364,8 @@ public class VentanaAlta extends javax.swing.JFrame
         jLabel10.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel10.setText("Materias");
 
-        jCheckBox1.setText("Matemáticas discretas");
-
-        jCheckBox2.setText("Taller de ética");
-
-        jCheckBox3.setText("Química");
-
-        jCheckBox4.setText("Fundamentos de programación");
-
-        jCheckBox5.setText("Taller de investigación");
-
-        jCheckBox6.setText("Ciencias naturales");
-
-        jCheckBox7.setText("Investigación de operaciones");
-
-        jCheckBox8.setText("Robotica");
-
-        jCheckBox9.setText("Cálculo integral");
+        jListMaterias.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
+        jScrollMaterias.setViewportView(jListMaterias);
 
         javax.swing.GroupLayout jPnlMateriasLayout = new javax.swing.GroupLayout(jPnlMaterias);
         jPnlMaterias.setLayout(jPnlMateriasLayout);
@@ -378,50 +373,19 @@ public class VentanaAlta extends javax.swing.JFrame
             jPnlMateriasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPnlMateriasLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPnlMateriasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPnlMateriasLayout.createSequentialGroup()
-                        .addComponent(jCheckBox1, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jCheckBox2, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jCheckBox3, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPnlMateriasLayout.createSequentialGroup()
-                        .addComponent(jCheckBox4, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jCheckBox5, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jCheckBox6, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addGroup(jPnlMateriasLayout.createSequentialGroup()
-                        .addComponent(jCheckBox9, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jCheckBox8, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(jCheckBox7, javax.swing.GroupLayout.PREFERRED_SIZE, 210, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addComponent(jScrollMaterias, javax.swing.GroupLayout.PREFERRED_SIZE, 650, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPnlMateriasLayout.setVerticalGroup(
             jPnlMateriasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPnlMateriasLayout.createSequentialGroup()
                 .addContainerGap()
-                .addGroup(jPnlMateriasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jCheckBox1)
-                    .addComponent(jCheckBox2)
-                    .addComponent(jCheckBox3))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPnlMateriasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jCheckBox4)
-                    .addComponent(jCheckBox5)
-                    .addComponent(jCheckBox6))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPnlMateriasLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                    .addComponent(jCheckBox9)
-                    .addComponent(jCheckBox8)
-                    .addComponent(jCheckBox7))
+                .addComponent(jScrollMaterias, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
 
         jLabel29.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel29.setText("(Máximo 7 materias)");
+        jLabel29.setText("(Máximo 7 materias. Ctrl + clic para seleccionar varias)");
 
         jTxtSemestre.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
@@ -529,7 +493,6 @@ public class VentanaAlta extends javax.swing.JFrame
         jTxtCodigoPostal.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
 
         jCbEstado.setFont(new java.awt.Font("Segoe UI", 0, 14)); // NOI18N
-        jCbEstado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { " " }));
 
         jLabel24.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         jLabel24.setText("Colonia");
@@ -709,35 +672,15 @@ public class VentanaAlta extends javax.swing.JFrame
         String nombre = jTxtNombre.getText().trim();
         String apPaterno = jTxtApPaterno.getText().trim();
         String apMaterno = jTxtApMaterno.getText().trim();
-        String sexo = jCbSexo.getSelectedItem().toString();
+        ItemCatalogo sexo = (ItemCatalogo) jCbSexo.getSelectedItem();
         Date fechaNacimiento = jDCFechaNac.getDate();
         String noControl = jTxtNoControl.getText().trim();
         String correo = jTxtCorreo.getText().trim();
-        String carrera = jCbCarrera.getSelectedItem().toString();
+        ItemCatalogo carrera = (ItemCatalogo) jCbCarrera.getSelectedItem();
         String semestreTexto = jTxtSemestre.getText().trim();
         String promedioTexto = jTxtPromedio.getText().trim();
-        List<String> materiasSeleccionadas = new ArrayList<>();
-        JCheckBox[] materias =
-        {
-            jCheckBox1,
-            jCheckBox2,
-            jCheckBox3,
-            jCheckBox4,
-            jCheckBox5,
-            jCheckBox6,
-            jCheckBox7,
-            jCheckBox8,
-            jCheckBox9
-        };
-        for (JCheckBox materia : materias)
-        {
-            if (materia.isSelected())
-            {
-                materiasSeleccionadas.add(materia.getText());
-            }
-
-        }
-        String estado = jCbEstado.getSelectedIndex() > 0 ? jCbEstado.getSelectedItem().toString() : "";
+        List<ItemCatalogo> materiasSeleccionadas = jListMaterias.getSelectedValuesList();
+        ItemCatalogo estado = (ItemCatalogo) jCbEstado.getSelectedItem();
         String ciudad = jTxtCiudad.getText().trim();
         String municipio = jTxtMunicipio.getText().trim();
         String codigoPostal = jTxtCodigoPostal.getText().trim();
@@ -936,26 +879,92 @@ public class VentanaAlta extends javax.swing.JFrame
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
-        //---------------------------------------------------------------------- 
+        //----------------------------------------------------------------------
         // VALIDA ESTADO
-        //---------------------------------------------------------------------- 
+        if (!ValidadorAlumno.comboBoxValido(estado))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "Debe seleccionar un estado.",
+                    "Campo requerido",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        //----------------------------------------------------------------------
         // VALIDA CIUDAD
-        //---------------------------------------------------------------------- 
+        if (ValidadorAlumno.esVacio(ciudad))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "La ciudad es obligatoria.",
+                    "Campo requerido",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        //----------------------------------------------------------------------
         // VALIDA MUNICIPIO
-        //---------------------------------------------------------------------- 
+        if (ValidadorAlumno.esVacio(municipio))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "El municipio o alcaldía es obligatorio.",
+                    "Campo requerido",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        //----------------------------------------------------------------------
         // VALIDA CODIGO POSTAL
-        //---------------------------------------------------------------------- 
+        if (!codigoPostal.matches("\\d{5}"))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "El código postal debe tener 5 dígitos.",
+                    "Código postal incorrecto",
+                    JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        //----------------------------------------------------------------------
         // VALIDA COLONIA
-        //---------------------------------------------------------------------- 
+        if (ValidadorAlumno.esVacio(colonia))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "La colonia es obligatoria.",
+                    "Campo requerido",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        //----------------------------------------------------------------------
         // VALIDA CALLE
-        //---------------------------------------------------------------------- 
-        // VALIDA NUMERO INTERIOR
-        //---------------------------------------------------------------------- 
+        if (ValidadorAlumno.esVacio(calle))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "La calle es obligatoria.",
+                    "Campo requerido",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
+        //----------------------------------------------------------------------
+        // VALIDA NUMERO INTERIOR (es opcional, no se valida)
+        //----------------------------------------------------------------------
         // VALIDA NUMERO EXTERIOR
+        if (ValidadorAlumno.esVacio(numExterior))
+        {
+            JOptionPane.showMessageDialog(this,
+                    "El número exterior es obligatorio.",
+                    "Campo requerido",
+                    JOptionPane.WARNING_MESSAGE);
+            return;
+        }
 
-        //---------------------------------------------------------------------- 
+        //----------------------------------------------------------------------
         // CREACIÓN DE ALUMNO
-        //---------------------------------------------------------------------- 
+        //----------------------------------------------------------------------
+        Domicilio domicilio = new Domicilio(
+                estado,
+                municipio,
+                ciudad,
+                colonia,
+                calle,
+                numExterior,
+                numInterior.isEmpty() ? null : numInterior,
+                codigoPostal
+        );
         Alumno nuevoAlumno = new Alumno(
                 nombre,
                 apPaterno,
@@ -967,27 +976,20 @@ public class VentanaAlta extends javax.swing.JFrame
                 carrera,
                 semestre,
                 promedio,
-                materiasSeleccionadas
+                materiasSeleccionadas,
+                domicilio
         );
-        nuevoAlumno.setEstado(estado);
-        //----------------------------------------------------------------------    
-        // GUARDA ALUMNO
-        int altaEstudiante = controllerAlta.agregaAlumno(nuevoAlumno);
-        if (altaEstudiante == 1)
+        //----------------------------------------------------------------------
+        // GUARDA ALUMNO (alumno, domicilio y materias en una sola transacción)
+        try
         {
-            log.warn("Alta rechazada, número de control duplicado: {}", noControl);
-            JOptionPane.showMessageDialog(this,
-                    "Numero de control duplicado.",
-                    "Dato duplicado",
-                    JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-        if (altaEstudiante == 2)
+            controllerAlta.agregarAlumno(nuevoAlumno);
+        } catch (AppException e)
         {
-            log.warn("Alta rechazada, correo duplicado: {}", correo);
+            log.warn("Alta rechazada, No. control {}: {}", noControl, e.getMessage());
             JOptionPane.showMessageDialog(this,
-                    "Correo duplicado.",
-                    "Dato duplicado",
+                    e.getMessage(),
+                    "No se pudo guardar",
                     JOptionPane.WARNING_MESSAGE);
             return;
         }
@@ -1016,15 +1018,14 @@ public class VentanaAlta extends javax.swing.JFrame
         jCbCarrera.setSelectedIndex(0);
         jTxtSemestre.setText("");
         jTxtPromedio.setText("");
-        jCheckBox1.setSelected(false);
-        jCheckBox2.setSelected(false);
-        jCheckBox3.setSelected(false);
-        jCheckBox4.setSelected(false);
-        jCheckBox5.setSelected(false);
-        jCheckBox6.setSelected(false);
-        jCheckBox7.setSelected(false);
-        jCheckBox8.setSelected(false);
-        jCheckBox9.setSelected(false);
+        jListMaterias.clearSelection();
+        jTxtCiudad.setText("");
+        jTxtMunicipio.setText("");
+        jTxtCodigoPostal.setText("");
+        jTxtColonia.setText("");
+        jTxtCalle.setText("");
+        jTxtNumInterior.setText("");
+        jTxtNumExterior.setText("");
     }
 
     private void jButtonInicioActionPerformed(java.awt.event.ActionEvent evt)//GEN-FIRST:event_jButtonInicioActionPerformed
@@ -1056,18 +1057,9 @@ public class VentanaAlta extends javax.swing.JFrame
     private javax.swing.JButton jButtonConsulta;
     private javax.swing.JButton jButtonGuardar;
     private javax.swing.JButton jButtonInicio;
-    private javax.swing.JComboBox<String> jCbCarrera;
-    private javax.swing.JComboBox<String> jCbEstado;
-    private javax.swing.JComboBox<String> jCbSexo;
-    private javax.swing.JCheckBox jCheckBox1;
-    private javax.swing.JCheckBox jCheckBox2;
-    private javax.swing.JCheckBox jCheckBox3;
-    private javax.swing.JCheckBox jCheckBox4;
-    private javax.swing.JCheckBox jCheckBox5;
-    private javax.swing.JCheckBox jCheckBox6;
-    private javax.swing.JCheckBox jCheckBox7;
-    private javax.swing.JCheckBox jCheckBox8;
-    private javax.swing.JCheckBox jCheckBox9;
+    private javax.swing.JComboBox<ItemCatalogo> jCbCarrera;
+    private javax.swing.JComboBox<ItemCatalogo> jCbEstado;
+    private javax.swing.JComboBox<ItemCatalogo> jCbSexo;
     private com.toedter.calendar.JDateChooser jDCFechaNac;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
@@ -1097,11 +1089,13 @@ public class VentanaAlta extends javax.swing.JFrame
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JLabel jLabel9;
+    private javax.swing.JList<ItemCatalogo> jListMaterias;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPnlDatosAcademicos;
     private javax.swing.JPanel jPnlDatosPersonales;
     private javax.swing.JPanel jPnlDomicilio;
     private javax.swing.JPanel jPnlMaterias;
+    private javax.swing.JScrollPane jScrollMaterias;
     private javax.swing.JTextField jTxtApMaterno;
     private javax.swing.JTextField jTxtApPaterno;
     private javax.swing.JTextField jTxtCalle;
