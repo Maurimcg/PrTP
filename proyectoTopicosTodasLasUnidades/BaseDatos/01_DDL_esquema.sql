@@ -1,0 +1,171 @@
+-- =============================================================================
+--  01_DDL_esquema.sql
+--  Esquema del Sistema de Control Escolar (proyecto TP_U3_A1) - Oracle 19c
+--
+--  EJECUTAR CONECTADO COMO: TP_U3_AD / 123
+--  Orden de ejecución: 00 -> 01 -> 02 -> 03 -> 04
+--  Para reiniciar todo basta con volver a ejecutar desde este script.
+--
+--  Modelo:
+--
+--     SEXO 1 ──< N ALUMNO >── N ─ 1 CARRERA
+--                   │ 1
+--         ┌─────────┴──────────┐
+--         │ 1                  │ N
+--     DOMICILIO          ALUMNO_MATERIA >── N ─ 1 MATERIA
+--         │ N
+--         └──> 1 ESTADO
+--
+--  * ALUMNO - MATERIA es N:M (un alumno lleva varias materias y una materia
+--    la llevan varios alumnos), por eso se resuelve con ALUMNO_MATERIA.
+--  * ALUMNO - DOMICILIO es 1:1 (UNIQUE en DOMICILIO.ID_ALUMNO).
+--
+--  GENERATED ALWAYS AS IDENTITY (el ID se genera solo y va sumando):
+--    SEXO, ESTADO, CARRERA, MATERIA, ALUMNO y DOMICILIO.
+--    ALUMNO_MATERIA no lo lleva: su llave primaria es la pareja
+--    (ID_ALUMNO, ID_MATERIA), que además evita inscribir la misma materia
+--    dos veces al mismo alumno.
+--
+--  Columna ESTATUS ('A' = Activo, 'I' = Inactivo):
+--    ALUMNO  : la baja de un alumno es lógica, no se borra su historial.
+--    CARRERA : una carrera puede dejar de ofertarse, pero los alumnos que
+--              ya la cursan siguen apuntando a ella.
+--    MATERIA : igual que carrera, se puede retirar del catálogo sin romper
+--              las inscripciones existentes.
+--    No la llevan SEXO y ESTADO (catálogos fijos que no cambian),
+--    DOMICILIO (depende del alumno y sigue su estatus) ni ALUMNO_MATERIA
+--    (es solo la relación; si el alumno deja la materia se borra la fila).
+-- =============================================================================
+
+
+-- -----------------------------------------------------------------------------
+--  BORRADO DE OBJETOS (de hijas a padres). Si la tabla no existe, se ignora.
+-- -----------------------------------------------------------------------------
+DECLARE
+   PROCEDURE borrar_tabla (p_tabla VARCHAR2) IS
+   BEGIN
+      EXECUTE IMMEDIATE 'DROP TABLE ' || p_tabla || ' CASCADE CONSTRAINTS PURGE';
+   EXCEPTION
+      WHEN OTHERS THEN
+         IF SQLCODE != -942 THEN   -- ORA-00942: la tabla no existe
+            RAISE;
+         END IF;
+   END;
+BEGIN
+   borrar_tabla('ALUMNO_MATERIA');
+   borrar_tabla('DOMICILIO');
+   borrar_tabla('ALUMNO');
+   borrar_tabla('MATERIA');
+   borrar_tabla('CARRERA');
+   borrar_tabla('ESTADO');
+   borrar_tabla('SEXO');
+END;
+/
+
+
+-- -----------------------------------------------------------------------------
+--  CATÁLOGOS
+-- -----------------------------------------------------------------------------
+CREATE TABLE SEXO (
+   ID_SEXO      NUMBER(2)     GENERATED ALWAYS AS IDENTITY,
+   DESCRIPCION  VARCHAR2(15)  NOT NULL,
+   CONSTRAINT PK_SEXO             PRIMARY KEY (ID_SEXO),
+   CONSTRAINT UQ_SEXO_DESCRIPCION UNIQUE (DESCRIPCION)
+);
+
+CREATE TABLE ESTADO (
+   ID_ESTADO  NUMBER(2)     GENERATED ALWAYS AS IDENTITY,
+   NOMBRE     VARCHAR2(30)  NOT NULL,
+   CONSTRAINT PK_ESTADO        PRIMARY KEY (ID_ESTADO),
+   CONSTRAINT UQ_ESTADO_NOMBRE UNIQUE (NOMBRE)
+);
+
+CREATE TABLE CARRERA (
+   ID_CARRERA  NUMBER(4)     GENERATED ALWAYS AS IDENTITY,
+   NOMBRE      VARCHAR2(60)  NOT NULL,
+   ESTATUS     CHAR(1)       DEFAULT 'A' NOT NULL,
+   CONSTRAINT PK_CARRERA         PRIMARY KEY (ID_CARRERA),
+   CONSTRAINT UQ_CARRERA_NOMBRE  UNIQUE (NOMBRE),
+   CONSTRAINT CK_CARRERA_ESTATUS CHECK (ESTATUS IN ('A', 'I'))
+);
+
+CREATE TABLE MATERIA (
+   ID_MATERIA  NUMBER(4)     GENERATED ALWAYS AS IDENTITY,
+   NOMBRE      VARCHAR2(60)  NOT NULL,
+   ESTATUS     CHAR(1)       DEFAULT 'A' NOT NULL,
+   CONSTRAINT PK_MATERIA         PRIMARY KEY (ID_MATERIA),
+   CONSTRAINT UQ_MATERIA_NOMBRE  UNIQUE (NOMBRE),
+   CONSTRAINT CK_MATERIA_ESTATUS CHECK (ESTATUS IN ('A', 'I'))
+);
+
+
+-- -----------------------------------------------------------------------------
+--  ALUMNO
+--  Reglas tomadas de ValidadorAlumno y AlumnoController:
+--    - No. de control único.
+--    - Correo único sin distinguir mayúsculas (equalsIgnoreCase) y con
+--      el mismo formato que valida la aplicación.
+--    - Semestre de 1 a 12, promedio de 0 a 10.
+-- -----------------------------------------------------------------------------
+CREATE TABLE ALUMNO (
+   ID_ALUMNO         NUMBER(10)     GENERATED ALWAYS AS IDENTITY,
+   NO_CONTROL        VARCHAR2(10)   NOT NULL,
+   NOMBRE            VARCHAR2(50)   NOT NULL,
+   AP_PATERNO        VARCHAR2(50)   NOT NULL,
+   AP_MATERNO        VARCHAR2(50)   NOT NULL,
+   ID_SEXO           NUMBER(2)      NOT NULL,
+   FECHA_NACIMIENTO  DATE           NOT NULL,
+   CORREO            VARCHAR2(100)  NOT NULL,
+   ID_CARRERA        NUMBER(4)      NOT NULL,
+   SEMESTRE          NUMBER(2)      NOT NULL,
+   PROMEDIO          NUMBER(4,2)    NOT NULL,
+   ESTATUS           CHAR(1)        DEFAULT 'A' NOT NULL,
+   CONSTRAINT PK_ALUMNO            PRIMARY KEY (ID_ALUMNO),
+   CONSTRAINT UQ_ALUMNO_NO_CONTROL UNIQUE (NO_CONTROL),
+   CONSTRAINT FK_ALUMNO_SEXO       FOREIGN KEY (ID_SEXO)    REFERENCES SEXO (ID_SEXO),
+   CONSTRAINT FK_ALUMNO_CARRERA    FOREIGN KEY (ID_CARRERA) REFERENCES CARRERA (ID_CARRERA),
+   CONSTRAINT CK_ALUMNO_SEMESTRE   CHECK (SEMESTRE BETWEEN 1 AND 12),
+   CONSTRAINT CK_ALUMNO_PROMEDIO   CHECK (PROMEDIO BETWEEN 0 AND 10),
+   CONSTRAINT CK_ALUMNO_CORREO     CHECK (REGEXP_LIKE(CORREO, '^[A-Za-z0-9+_.-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}$')),
+   CONSTRAINT CK_ALUMNO_ESTATUS    CHECK (ESTATUS IN ('A', 'I'))
+);
+
+-- Correo único sin importar mayúsculas/minúsculas
+CREATE UNIQUE INDEX UQ_ALUMNO_CORREO ON ALUMNO (LOWER(CORREO));
+
+
+-- -----------------------------------------------------------------------------
+--  DOMICILIO (1:1 con ALUMNO)
+--  Campos del panel "DOMICILIO" de VentanaAlta. Número interior es opcional.
+--  Si se borra físicamente un alumno, su domicilio se borra con él.
+-- -----------------------------------------------------------------------------
+CREATE TABLE DOMICILIO (
+   ID_DOMICILIO   NUMBER(10)    GENERATED ALWAYS AS IDENTITY,
+   ID_ALUMNO      NUMBER(10)    NOT NULL,
+   ID_ESTADO      NUMBER(2)     NOT NULL,
+   MUNICIPIO      VARCHAR2(60)  NOT NULL,
+   CIUDAD         VARCHAR2(60)  NOT NULL,
+   COLONIA        VARCHAR2(60)  NOT NULL,
+   CALLE          VARCHAR2(80)  NOT NULL,
+   NUM_EXTERIOR   VARCHAR2(10)  NOT NULL,
+   NUM_INTERIOR   VARCHAR2(10),
+   CODIGO_POSTAL  CHAR(5)       NOT NULL,
+   CONSTRAINT PK_DOMICILIO        PRIMARY KEY (ID_DOMICILIO),
+   CONSTRAINT UQ_DOMICILIO_ALUMNO UNIQUE (ID_ALUMNO),
+   CONSTRAINT FK_DOMICILIO_ALUMNO FOREIGN KEY (ID_ALUMNO) REFERENCES ALUMNO (ID_ALUMNO) ON DELETE CASCADE,
+   CONSTRAINT FK_DOMICILIO_ESTADO FOREIGN KEY (ID_ESTADO) REFERENCES ESTADO (ID_ESTADO),
+   CONSTRAINT CK_DOMICILIO_CP     CHECK (REGEXP_LIKE(CODIGO_POSTAL, '^[0-9]{5}$'))
+);
+
+
+-- -----------------------------------------------------------------------------
+--  ALUMNO_MATERIA (N:M entre ALUMNO y MATERIA)
+--  El máximo de 7 materias por alumno lo sigue validando la aplicación.
+-- -----------------------------------------------------------------------------
+CREATE TABLE ALUMNO_MATERIA (
+   ID_ALUMNO   NUMBER(10)  NOT NULL,
+   ID_MATERIA  NUMBER(4)   NOT NULL,
+   CONSTRAINT PK_ALUMNO_MATERIA PRIMARY KEY (ID_ALUMNO, ID_MATERIA),
+   CONSTRAINT FK_AM_ALUMNO      FOREIGN KEY (ID_ALUMNO)  REFERENCES ALUMNO (ID_ALUMNO) ON DELETE CASCADE,
+   CONSTRAINT FK_AM_MATERIA     FOREIGN KEY (ID_MATERIA) REFERENCES MATERIA (ID_MATERIA)
+);
