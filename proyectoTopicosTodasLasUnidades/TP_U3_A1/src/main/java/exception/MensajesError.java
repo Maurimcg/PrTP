@@ -35,17 +35,17 @@ public class MensajesError
                     return "La base de datos indicada en la conexión no está disponible.";
 
                 case 1:     // ORA-00001: llave única duplicada
-                    if (detalle.contains("UQ_ALUMNO_NO_CONTROL"))
+                    if (detalle.contains("PK_ALUMNO_MATERIA"))
+                    {
+                        return "Una materia está repetida en la selección.";
+                    }
+                    if (detalle.contains(".PK_ALUMNO)"))
                     {
                         return "El número de control ya se encuentra registrado.";
                     }
                     if (detalle.contains("UQ_ALUMNO_CORREO"))
                     {
                         return "El correo electrónico ya se encuentra registrado.";
-                    }
-                    if (detalle.contains("PK_ALUMNO_MATERIA"))
-                    {
-                        return "Una materia está repetida en la selección.";
                     }
                     return "Ya existe un registro con los datos ingresados.";
 

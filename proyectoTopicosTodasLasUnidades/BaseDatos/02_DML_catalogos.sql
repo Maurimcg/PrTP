@@ -3,17 +3,17 @@
 --  Datos de los catálogos (tomados de CatalogoController y de los formularios).
 --
 --  EJECUTAR CONECTADO COMO: TP_U3_AD / 123   (después de 01_DDL_esquema.sql)
---  Los IDs no se escriben: GENERATED ALWAYS AS IDENTITY los asigna en el
---  orden de inserción (1, 2, 3...). Se respeta el orden de los combos de la
---  aplicación, así el ID coincide con el índice seleccionado en cada combo.
+--  CAT_SEXOS lleva su clave fija ('M' / 'H'). En los demás catálogos los IDs
+--  no se escriben: GENERATED ALWAYS AS IDENTITY los asigna en el orden de
+--  inserción (1, 2, 3...), el mismo orden de los combos de la aplicación.
 --  Archivo guardado en UTF-8 (acentos).
 -- =============================================================================
 
 -- -----------------------------------------------------------------------------
 --  CAT_SEXOS
 -- -----------------------------------------------------------------------------
-INSERT INTO CAT_SEXOS (DESCRIPCION) VALUES ('Masculino');
-INSERT INTO CAT_SEXOS (DESCRIPCION) VALUES ('Femenino');
+INSERT INTO CAT_SEXOS (ID_SEXO, DESCRIPCION) VALUES ('M', 'Mujer');
+INSERT INTO CAT_SEXOS (ID_SEXO, DESCRIPCION) VALUES ('H', 'Hombre');
 
 -- -----------------------------------------------------------------------------
 --  CAT_ESTADOS (32 entidades federativas)

@@ -13,9 +13,9 @@ public class AlumnoController
     private final AlumnoDAO alumnoDao = new AlumnoDAO();
 //------------------------------------------------------------------------------
 
-    public int agregarAlumno(Alumno alumno) throws AppException
+    public void agregarAlumno(Alumno alumno) throws AppException
     {
-        return alumnoDao.agregarAlumno(alumno);
+        alumnoDao.agregarAlumno(alumno);
     }
 //------------------------------------------------------------------------------
 

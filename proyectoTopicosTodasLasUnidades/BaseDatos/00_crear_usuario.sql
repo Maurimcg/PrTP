@@ -10,16 +10,9 @@
 --  (de lo contrario el DROP USER falla con ORA-01940).
 -- =============================================================================
 
--- Borrado del usuario (y de todos sus objetos) si ya existe
-BEGIN
-   EXECUTE IMMEDIATE 'DROP USER TP_U3_AD CASCADE';
-EXCEPTION
-   WHEN OTHERS THEN
-      IF SQLCODE != -1918 THEN   -- ORA-01918: el usuario no existe
-         RAISE;
-      END IF;
-END;
-/
+-- Borrado del usuario y de todos sus objetos.
+-- La primera vez marca ORA-01918 (el usuario no existe): es normal, el script continúa.
+DROP USER TP_U3_AD CASCADE;
 
 -- La contraseña va entre comillas dobles porque empieza con un número
 CREATE USER TP_U3_AD IDENTIFIED BY "123"

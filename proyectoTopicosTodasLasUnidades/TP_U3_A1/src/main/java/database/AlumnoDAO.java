@@ -29,7 +29,7 @@ public class AlumnoDAO
                 + "FROM ALUMNO A "
                 + "JOIN CAT_CARRERAS C ON C.ID_CARRERA = A.ID_CARRERA "
                 + "JOIN CAT_SEXOS S ON S.ID_SEXO = A.ID_SEXO "
-                + "LEFT JOIN DOMICILIO D ON D.ID_ALUMNO = A.ID_ALUMNO "
+                + "LEFT JOIN DOMICILIO D ON D.NO_CONTROL = A.NO_CONTROL "
                 + "LEFT JOIN CAT_ESTADOS E ON E.ID_ESTADO = D.ID_ESTADO "
                 + "WHERE A.ESTATUS = 'A' "
                 + "ORDER BY A.NO_CONTROL";
@@ -74,7 +74,7 @@ public class AlumnoDAO
                 + "FROM ALUMNO A "
                 + "JOIN CAT_SEXOS S ON S.ID_SEXO = A.ID_SEXO "
                 + "JOIN CAT_CARRERAS C ON C.ID_CARRERA = A.ID_CARRERA "
-                + "LEFT JOIN DOMICILIO D ON D.ID_ALUMNO = A.ID_ALUMNO "
+                + "LEFT JOIN DOMICILIO D ON D.NO_CONTROL = A.NO_CONTROL "
                 + "LEFT JOIN CAT_ESTADOS E ON E.ID_ESTADO = D.ID_ESTADO "
                 + "WHERE A.NO_CONTROL = ? AND A.ESTATUS = 'A'";
 
@@ -105,7 +105,7 @@ public class AlumnoDAO
                             rs.getString("NOMBRE"),
                             rs.getString("AP_PATERNO"),
                             rs.getString("AP_MATERNO"),
-                            new ItemCatalogo(rs.getInt("ID_SEXO"), rs.getString("SEXO")),
+                            new ItemCatalogo(rs.getString("ID_SEXO"), rs.getString("SEXO")),
                             rs.getDate("FECHA_NACIMIENTO"),
                             rs.getString("NO_CONTROL"),
                             rs.getString("CORREO"),
@@ -137,9 +137,8 @@ public class AlumnoDAO
 
         String sql = "SELECT M.ID_MATERIA, M.NOMBRE "
                 + "FROM ALUMNO_MATERIA AM "
-                + "JOIN ALUMNO A ON A.ID_ALUMNO = AM.ID_ALUMNO "
                 + "JOIN CAT_MATERIAS M ON M.ID_MATERIA = AM.ID_MATERIA "
-                + "WHERE A.NO_CONTROL = ? "
+                + "WHERE AM.NO_CONTROL = ? "
                 + "ORDER BY M.ID_MATERIA";
 
         try (Connection con = Conexion.obtenerConexion();
@@ -163,9 +162,8 @@ public class AlumnoDAO
 
     //--------------------------------------------------------------------------
     // ALTA: ALUMNO + DOMICILIO + ALUMNO_MATERIA en una sola transacción.
-    //       Regresa el ID_ALUMNO generado por la columna IDENTITY.
     //--------------------------------------------------------------------------
-    public int agregarAlumno(Alumno alumno) throws AppException
+    public void agregarAlumno(Alumno alumno) throws AppException
     {
         String sqlAlumno = "INSERT INTO ALUMNO "
                 + "(NO_CONTROL, NOMBRE, AP_PATERNO, AP_MATERNO, ID_SEXO, FECHA_NACIMIENTO, "
@@ -177,10 +175,7 @@ public class AlumnoDAO
             // se desactiva el autocommit para que todo se guarde o nada
             con.setAutoCommit(false);
 
-            try (PreparedStatement psAlumno = con.prepareStatement(sqlAlumno, new String[]
-            {
-                "ID_ALUMNO"
-            }))
+            try (PreparedStatement psAlumno = con.prepareStatement(sqlAlumno))
             {
                 // NO_CONTROL, NOMBRE, AP_PATERNO, AP_MATERNO, ID_SEXO, FECHA_NACIMIENTO,
                 //     1         2         3          4         5           6
@@ -190,7 +185,7 @@ public class AlumnoDAO
                 psAlumno.setString(2, alumno.getNombre());
                 psAlumno.setString(3, alumno.getApPaterno());
                 psAlumno.setString(4, alumno.getApMaterno());
-                psAlumno.setInt(5, alumno.getSexo().getId());
+                psAlumno.setString(5, alumno.getSexo().getClave());
                 psAlumno.setDate(6, new java.sql.Date(alumno.getFechaNacimiento().getTime()));
                 psAlumno.setString(7, alumno.getCorreo());
                 psAlumno.setInt(8, alumno.getCarrera().getId());
@@ -198,22 +193,13 @@ public class AlumnoDAO
                 psAlumno.setDouble(10, alumno.getPromedio());
                 psAlumno.executeUpdate();
 
-                // ID_ALUMNO que generó la base, para insertar en las siguientes tablas
-                int idAlumno;
-                try (ResultSet rs = psAlumno.getGeneratedKeys())
-                {
-                    rs.next();
-                    idAlumno = rs.getInt(1);
-                }
-
                 if (alumno.getDomicilio() != null)
                 {
-                    insertarDomicilio(con, idAlumno, alumno.getDomicilio());
+                    insertarDomicilio(con, alumno.getNoControl(), alumno.getDomicilio());
                 }
-                insertarMaterias(con, idAlumno, alumno.getMaterias());
+                insertarMaterias(con, alumno.getNoControl(), alumno.getMaterias());
 
                 con.commit();
-                return idAlumno;
 
             } catch (SQLException e)
             {
@@ -232,52 +218,42 @@ public class AlumnoDAO
     //--------------------------------------------------------------------------
     public boolean actualizarAlumno(Alumno alumno) throws AppException
     {
-        String sqlId = "SELECT ID_ALUMNO FROM ALUMNO WHERE NO_CONTROL = ? AND ESTATUS = 'A'";
         String sqlAlumno = "UPDATE ALUMNO SET NOMBRE = ?, AP_PATERNO = ?, AP_MATERNO = ?, "
                 + "ID_SEXO = ?, FECHA_NACIMIENTO = ?, CORREO = ?, ID_CARRERA = ?, "
                 + "SEMESTRE = ?, PROMEDIO = ? "
-                + "WHERE ID_ALUMNO = ?";
+                + "WHERE NO_CONTROL = ? AND ESTATUS = 'A'";
         String sqlDomicilio = "UPDATE DOMICILIO SET ID_ESTADO = ?, MUNICIPIO = ?, CIUDAD = ?, "
                 + "COLONIA = ?, CALLE = ?, NUM_EXTERIOR = ?, NUM_INTERIOR = ?, CODIGO_POSTAL = ? "
-                + "WHERE ID_ALUMNO = ?";
-        String sqlBorrarMaterias = "DELETE FROM ALUMNO_MATERIA WHERE ID_ALUMNO = ?";
+                + "WHERE NO_CONTROL = ?";
+        String sqlBorrarMaterias = "DELETE FROM ALUMNO_MATERIA WHERE NO_CONTROL = ?";
+        String noControl = alumno.getNoControl();
 
         try (Connection con = Conexion.obtenerConexion())
         {
             con.setAutoCommit(false);
 
-            try (PreparedStatement psId = con.prepareStatement(sqlId);
-                 PreparedStatement psAlumno = con.prepareStatement(sqlAlumno);
+            try (PreparedStatement psAlumno = con.prepareStatement(sqlAlumno);
                  PreparedStatement psDomicilio = con.prepareStatement(sqlDomicilio);
                  PreparedStatement psBorrar = con.prepareStatement(sqlBorrarMaterias))
             {
-                // 1) ID del alumno
-                int idAlumno;
-                psId.setString(1, alumno.getNoControl());
-                try (ResultSet rs = psId.executeQuery())
-                {
-                    if (!rs.next())
-                    {
-                        con.rollback();
-                        return false;
-                    }
-                    idAlumno = rs.getInt(1);
-                }
-
-                // 2) ALUMNO
+                // 1) ALUMNO (si no actualiza ninguna fila, el alumno no existe o está dado de baja)
                 psAlumno.setString(1, alumno.getNombre());
                 psAlumno.setString(2, alumno.getApPaterno());
                 psAlumno.setString(3, alumno.getApMaterno());
-                psAlumno.setInt(4, alumno.getSexo().getId());
+                psAlumno.setString(4, alumno.getSexo().getClave());
                 psAlumno.setDate(5, new java.sql.Date(alumno.getFechaNacimiento().getTime()));
                 psAlumno.setString(6, alumno.getCorreo());
                 psAlumno.setInt(7, alumno.getCarrera().getId());
                 psAlumno.setInt(8, alumno.getSemestre());
                 psAlumno.setDouble(9, alumno.getPromedio());
-                psAlumno.setInt(10, idAlumno);
-                psAlumno.executeUpdate();
+                psAlumno.setString(10, noControl);
+                if (psAlumno.executeUpdate() == 0)
+                {
+                    con.rollback();
+                    return false;
+                }
 
-                // 3) DOMICILIO: se actualiza; si el alumno no tenía, se inserta
+                // 2) DOMICILIO: se actualiza; si el alumno no tenía, se inserta
                 Domicilio domicilio = alumno.getDomicilio();
                 if (domicilio != null)
                 {
@@ -289,17 +265,17 @@ public class AlumnoDAO
                     psDomicilio.setString(6, domicilio.getNumExterior());
                     psDomicilio.setString(7, domicilio.getNumInterior());
                     psDomicilio.setString(8, domicilio.getCodigoPostal());
-                    psDomicilio.setInt(9, idAlumno);
+                    psDomicilio.setString(9, noControl);
                     if (psDomicilio.executeUpdate() == 0)
                     {
-                        insertarDomicilio(con, idAlumno, domicilio);
+                        insertarDomicilio(con, noControl, domicilio);
                     }
                 }
 
-                // 4) MATERIAS: se borran las anteriores y se insertan las nuevas
-                psBorrar.setInt(1, idAlumno);
+                // 3) MATERIAS: se borran las anteriores y se insertan las nuevas
+                psBorrar.setString(1, noControl);
                 psBorrar.executeUpdate();
-                insertarMaterias(con, idAlumno, alumno.getMaterias());
+                insertarMaterias(con, noControl, alumno.getMaterias());
 
                 con.commit();
                 return true;
@@ -337,15 +313,15 @@ public class AlumnoDAO
     //--------------------------------------------------------------------------
     // Auxiliares (usan la conexión de la transacción que las llama)
     //--------------------------------------------------------------------------
-    private void insertarDomicilio(Connection con, int idAlumno, Domicilio domicilio) throws SQLException
+    private void insertarDomicilio(Connection con, String noControl, Domicilio domicilio) throws SQLException
     {
-        String sql = "INSERT INTO DOMICILIO (ID_ALUMNO, ID_ESTADO, MUNICIPIO, CIUDAD, COLONIA, "
+        String sql = "INSERT INTO DOMICILIO (NO_CONTROL, ID_ESTADO, MUNICIPIO, CIUDAD, COLONIA, "
                 + "CALLE, NUM_EXTERIOR, NUM_INTERIOR, CODIGO_POSTAL) "
                 + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement ps = con.prepareStatement(sql))
         {
-            ps.setInt(1, idAlumno);
+            ps.setString(1, noControl);
             ps.setInt(2, domicilio.getEstado().getId());
             ps.setString(3, domicilio.getMunicipio());
             ps.setString(4, domicilio.getCiudad());
@@ -358,15 +334,15 @@ public class AlumnoDAO
         }
     }
 
-    private void insertarMaterias(Connection con, int idAlumno, List<ItemCatalogo> materias) throws SQLException
+    private void insertarMaterias(Connection con, String noControl, List<ItemCatalogo> materias) throws SQLException
     {
-        String sql = "INSERT INTO ALUMNO_MATERIA (ID_ALUMNO, ID_MATERIA) VALUES (?, ?)";
+        String sql = "INSERT INTO ALUMNO_MATERIA (NO_CONTROL, ID_MATERIA) VALUES (?, ?)";
 
         try (PreparedStatement ps = con.prepareStatement(sql))
         {
             for (ItemCatalogo materia : materias)
             {
-                ps.setInt(1, idAlumno);
+                ps.setString(1, noControl);
                 ps.setInt(2, materia.getId());
                 ps.executeUpdate();
             }
